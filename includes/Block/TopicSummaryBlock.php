@@ -282,6 +282,7 @@ class TopicSummaryBlock extends AbstractBlock {
 					/** @var PostSummaryViewQuery $query */
 					$query = Container::get( 'query.postsummary.view' );
 					$row = $query->getSingleViewResult( $options['revId'] );
+					$this->assertRowInWorkflow( $row );
 					if ( !$this->permissions->isAllowed( $row->revision, 'view-topic-summary' ) ) {
 						$this->addError( 'permissions', $this->context->msg( 'flow-error-not-allowed' ) );
 						break;
@@ -317,6 +318,8 @@ class TopicSummaryBlock extends AbstractBlock {
 					UUID::create( $options['newRevision'] ),
 					UUID::create( $oldRevision )
 				);
+				// both revisions are of the same summary (see RevisionViewQuery::isComparable)
+				$this->assertRowInWorkflow( $new );
 				if (
 					!$this->permissions->isAllowed( $new->revision, 'view-topic-summary' ) ||
 					!$this->permissions->isAllowed( $old->revision, 'view-topic-summary' )
@@ -407,6 +410,7 @@ class TopicSummaryBlock extends AbstractBlock {
 		if ( !$rows ) {
 			throw new InvalidInputException( 'Could not load revision to undo' );
 		}
+		$this->assertRowInWorkflow( $rows[0] );
 
 		$serializer = Container::get( 'formatter.undoedit' );
 		return $serializer->formatApi( $rows[0], $rows[1], $rows[2], $this->context );

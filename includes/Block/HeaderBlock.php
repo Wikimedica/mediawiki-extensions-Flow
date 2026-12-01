@@ -258,6 +258,8 @@ class HeaderBlock extends AbstractBlock {
 		/** @var HeaderViewQuery $query */
 		$query = Container::get( 'query.header.view' );
 		[ $new, $old ] = $query->getDiffViewResult( UUID::create( $options['newRevision'] ), UUID::create( $oldRevision ) );
+		// both revisions are of the same header (see RevisionViewQuery::isComparable)
+		$this->assertRowInWorkflow( $new );
 		/** @var RevisionDiffViewFormatter $formatter */
 		$formatter = Container::get( 'formatter.revision.diff.view' );
 
@@ -275,6 +277,7 @@ class HeaderBlock extends AbstractBlock {
 		/** @var HeaderViewQuery $query */
 		$query = Container::get( 'query.header.view' );
 		$row = $query->getSingleViewResult( $revId );
+		$this->assertRowInWorkflow( $row );
 		/** @var RevisionViewFormatter $formatter */
 		$formatter = Container::get( 'formatter.revisionview' );
 
@@ -364,6 +367,7 @@ class HeaderBlock extends AbstractBlock {
 		if ( !$rows ) {
 			throw new InvalidInputException( 'Could not load revision to undo' );
 		}
+		$this->assertRowInWorkflow( $rows[0] );
 
 		$serializer = Container::get( 'formatter.undoedit' );
 		return $serializer->formatApi( $rows[0], $rows[1], $rows[2], $this->context );

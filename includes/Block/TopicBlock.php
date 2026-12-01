@@ -935,6 +935,8 @@ class TopicBlock extends AbstractBlock {
 		}
 		[ $new, $old ] = Container::get( 'query.post.view' )
 			->getDiffViewResult( UUID::create( $options['newRevision'] ), UUID::create( $oldRevision ) );
+		// both revisions are of the same post (see RevisionViewQuery::isComparable)
+		$this->assertRowInWorkflow( $new );
 
 		return [
 			'revision' => Container::get( 'formatter.revision.diff.view' )
@@ -949,6 +951,7 @@ class TopicBlock extends AbstractBlock {
 	 */
 	protected function renderSingleViewApi( $revId ) {
 		$row = Container::get( 'query.post.view' )->getSingleViewResult( $revId );
+		$this->assertRowInWorkflow( $row );
 
 		if ( !$this->permissions->isAllowed( $row->revision, 'view' ) ) {
 			$this->addError( 'permissions', $this->getDisallowedErrorMessage( $row->revision ) );
@@ -1028,6 +1031,7 @@ class TopicBlock extends AbstractBlock {
 		}
 
 		$row = Container::get( 'query.singlepost' )->getResult( UUID::create( $postId ) );
+		$this->assertRowInWorkflow( $row );
 		$serialized = $serializer->formatApi( $row, $this->context );
 		if ( !$serialized ) {
 			return null;
@@ -1059,6 +1063,8 @@ class TopicBlock extends AbstractBlock {
 		if ( !$rows ) {
 			throw new InvalidInputException( 'Could not load revision to undo' );
 		}
+		// start, end and current are revisions of the same post
+		$this->assertRowInWorkflow( $rows[0] );
 
 		$serializer = Container::get( 'formatter.undoedit' );
 		return $serializer->formatApi( $rows[0], $rows[1], $rows[2], $this->context );
@@ -1086,6 +1092,12 @@ class TopicBlock extends AbstractBlock {
 	protected function renderPostHistoryApi( array $options, UUID $postId, $navbar = true ) {
 		if ( $this->workflow->isNew() ) {
 			throw new FlowException( 'No post history can exist for non-existent topic' );
+		}
+		// the read permission was checked on this topic, not on the post's
+		if ( !Container::get( 'repository.tree' )->findRoot( $postId )->equals( $this->workflow->getId() ) ) {
+			throw new InvalidInputException(
+				'Post ' . $postId->getAlphadecimal() . ' does not belong to this topic', 'invalid-input'
+			);
 		}
 		return $this->processHistoryResult( Container::get( 'query.post.history' ),
 			$postId, $options, $navbar );

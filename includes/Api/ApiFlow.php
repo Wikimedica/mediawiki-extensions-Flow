@@ -97,7 +97,12 @@ class ApiFlow extends ApiBase {
 
 		$module->extractRequestParams();
 		if ( $module->needsPage() ) {
-			$module->setPage( $this->getPage( $params ) );
+			$page = $this->getPage( $params );
+			// ApiMain only checks the global read right. Check it on the page
+			// too, so per-page restrictions (e.g. SemanticACL, which maps a
+			// topic to its board) apply to the Flow API as they do to the UI.
+			$this->checkTitleUserPermissions( $page, 'read' );
+			$module->setPage( $page );
 		}
 		try {
 			$module->execute();

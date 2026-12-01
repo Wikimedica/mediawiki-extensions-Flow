@@ -7,6 +7,7 @@ use Flow\Conversion\Utils;
 use Flow\Data\ManagerGroup;
 use Flow\Exception\InvalidInputException;
 use Flow\FlowActions;
+use Flow\Formatter\FormatterRow;
 use Flow\Model\AbstractRevision;
 use Flow\Model\Workflow;
 use Flow\RevisionActionPermissions;
@@ -291,5 +292,23 @@ abstract class AbstractBlock implements Block {
 		$title = $this->workflow->getArticleTitle();
 		$convertedTitle = Utils::getConvertedTitle( $title );
 		$out->setPageTitle( $convertedTitle );
+	}
+
+	/**
+	 * Read actions take revision ids from the request, but the read
+	 * permission (and with it SemanticACL) was checked on the page in the
+	 * request. Refuse revisions that belong to another workflow, otherwise any
+	 * readable page would expose revisions of unreadable ones.
+	 *
+	 * @param FormatterRow $row
+	 * @throws InvalidInputException
+	 */
+	protected function assertRowInWorkflow( FormatterRow $row ) {
+		if ( !$row->workflow->getId()->equals( $this->workflow->getId() ) ) {
+			throw new InvalidInputException(
+				'Revision ' . $row->revision->getRevisionId()->getAlphadecimal() . ' does not belong to this page',
+				'invalid-input'
+			);
+		}
 	}
 }
