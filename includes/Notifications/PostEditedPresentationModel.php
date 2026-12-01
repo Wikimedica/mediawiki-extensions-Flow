@@ -90,6 +90,9 @@ class PostEditedPresentationModel extends FlowPresentationModel {
 	}
 
 	protected function getDiffLink( $prioritized = true ) {
+		if ( !$this->canViewHistory() ) {
+			return null;
+		}
 		/** @var UrlGenerator $urlGenerator */
 		$urlGenerator = Container::get( 'url_generator' );
 		$anchor = $urlGenerator->diffPostLink(

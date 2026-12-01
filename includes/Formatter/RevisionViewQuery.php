@@ -44,6 +44,7 @@ abstract class RevisionViewQuery extends AbstractQuery {
 	 * @param string $revId
 	 * @return FormatterRow|null
 	 * @throws InvalidInputException
+	 * @throws PermissionException
 	 */
 	public function getSingleViewResult( $revId ) {
 		if ( !$revId ) {
@@ -53,8 +54,25 @@ abstract class RevisionViewQuery extends AbstractQuery {
 		if ( !$rev ) {
 			throw new InvalidInputException( 'Could not find revision: ' . $revId, 'missing-revision' );
 		}
+		// The current revision is the regular view; anything older is history.
+		$isCurrent = $rev->getRevisionId()->equals( $rev->getCollection()->getLastRevision()->getRevisionId() );
+		if ( !$isCurrent ) {
+			$this->assertCanViewHistory();
+		}
 		$this->loadMetadataBatch( [ $rev ] );
 		return $this->buildResult( $rev, null );
+	}
+
+	/**
+	 * Earlier revisions, diffs and undo previews are part of the history,
+	 * which is restricted to users with the flow-view-history right.
+	 *
+	 * @throws PermissionException
+	 */
+	protected function assertCanViewHistory() {
+		if ( !$this->permissions->canViewHistory() ) {
+			throw new PermissionException( 'Insufficient permission to view history', 'insufficient-permission' );
+		}
 	}
 
 	/**
@@ -66,6 +84,7 @@ abstract class RevisionViewQuery extends AbstractQuery {
 	 * @throws PermissionException
 	 */
 	public function getDiffViewResult( UUID $curId, ?UUID $prevId = null ) {
+		$this->assertCanViewHistory();
 		$cur = $this->createRevision( $curId );
 		if ( !$cur ) {
 			throw new InvalidInputException( 'Could not find revision: ' . $curId, 'missing-revision' );
@@ -113,6 +132,7 @@ abstract class RevisionViewQuery extends AbstractQuery {
 	}
 
 	public function getUndoDiffResult( $startUndoId, $endUndoId ) {
+		$this->assertCanViewHistory();
 		$start = $this->createRevision( $startUndoId );
 		if ( !$start ) {
 			throw new InvalidInputException( 'Could not find revision: ' . $startUndoId, 'missing-revision' );

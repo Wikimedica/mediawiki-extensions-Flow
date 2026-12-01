@@ -639,6 +639,12 @@ class Hooks implements
 				}
 			}
 
+			// the Flow history pages are restricted to flow-view-history
+			if ( !$template->getAuthority()->isAllowed( 'flow-view-history' ) ) {
+				unset( $links['views']['history'] );
+				unset( $links['actions']['history'] );
+			}
+
 			if ( isset( $links['namespaces']['topic_talk'] ) ) {
 				// hide discussion page in Topic namespace(which is already discussion)
 				unset( $links['namespaces']['topic_talk'] );

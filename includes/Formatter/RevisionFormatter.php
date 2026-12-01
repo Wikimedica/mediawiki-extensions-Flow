@@ -627,8 +627,9 @@ class RevisionFormatter {
 				case 'undo-edit-header':
 				case 'undo-edit-post':
 				case 'undo-edit-topic-summary':
-					if ( !$revision->isFirstRevision() ) {
-						$links['undo'] = $this->urlGenerator->undoAction( $revision, $title, $workflowId );
+					// The undo form previews a diff, which is part of the history.
+					if ( !$revision->isFirstRevision() && $this->permissions->canViewHistory() ) {
+						$links['undo']= $this->urlGenerator->undoAction( $revision, $title, $workflowId );
 					}
 					break;
 
@@ -783,6 +784,17 @@ class RevisionFormatter {
 		if ( $linkTypes === null ) {
 			wfDebugLog( 'Flow', __METHOD__ . ": No links defined for action: $action" );
 			return [];
+		}
+
+		// Without flow-view-history, don't offer links that lead to the
+		// history pages, earlier revisions or diffs: they would be refused.
+		$historyLinkTypes = [
+			'header-revision', 'topic-revision', 'post-revision', 'summary-revision',
+			'post-history', 'topic-history', 'board-history',
+			'diff-header', 'diff-post', 'diff-post-summary',
+		];
+		if ( !$this->permissions->canViewHistory() ) {
+			$linkTypes = array_diff( $linkTypes, $historyLinkTypes );
 		}
 
 		$links = [];

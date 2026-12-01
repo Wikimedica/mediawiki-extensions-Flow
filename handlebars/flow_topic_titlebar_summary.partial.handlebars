@@ -11,9 +11,13 @@
 					{{l10n 'flow-summary-authored' revision.creator.name}}
 				{{else}}
 					{{l10n 'flow-summary-edited' revision.author.name}}
-					<a href="{{revision.links.diff-prev.url}}" class="flow-timestamp-anchor">
-						{{~uuidTimestamp revision.lastEditId~}}
-					</a>
+					{{#if revision.links.diff-prev}}
+						<a href="{{revision.links.diff-prev.url}}" class="flow-timestamp-anchor">
+							{{~uuidTimestamp revision.lastEditId~}}
+						</a>
+					{{else}}
+						<span>{{~uuidTimestamp revision.lastEditId~}}</span>
+					{{/if}}
 				{{/ifCond}}
 			</div>
 			<div class="flow-topic-summary-content mw-parser-output">

@@ -23,9 +23,13 @@
 
 	<span class="flow-post-timestamp">
 		{{#if isOriginalContent}}
-			<a href="{{links.topic-history.url}}" class="flow-timestamp-anchor">
-				{{uuidTimestamp postId}}
-			</a>
+			{{#if links.topic-history}}
+				<a href="{{links.topic-history.url}}" class="flow-timestamp-anchor">
+					{{uuidTimestamp postId}}
+				</a>
+			{{else}}
+				<span>{{uuidTimestamp postId}}</span>
+			{{/if}}
 		{{else}}
 			<span>
 				{{#ifCond creator.name "===" lastEditUser.name}}
@@ -34,9 +38,13 @@
 					{{l10n "flow-edited-by" lastEditUser.name}}
 				{{/ifCond}}
 			</span>
-			<a href="{{links.diff-prev.url}}" class="flow-timestamp-anchor">
-				{{~uuidTimestamp lastEditId~}}
-			</a>
+			{{#if links.diff-prev}}
+				<a href="{{links.diff-prev.url}}" class="flow-timestamp-anchor">
+					{{~uuidTimestamp lastEditId~}}
+				</a>
+			{{else}}
+				<span>{{~uuidTimestamp lastEditId~}}</span>
+			{{/if}}
 		{{/if}}
 	</span>
 </div>

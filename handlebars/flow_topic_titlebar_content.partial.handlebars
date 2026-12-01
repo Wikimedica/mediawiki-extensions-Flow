@@ -22,13 +22,23 @@
 			{{l10n "flow-topic-comments" reply_count}}
 		{{~/if}} &bull;
 
-        <a href="{{links.topic-history.url}}" class="flow-timestamp-anchor">
-			{{#if last_updated}}
-				{{timestamp last_updated}}
-			{{else}}
-				{{uuidTimestamp postId}}
-			{{/if}}
-        </a>
+		{{#if links.topic-history}}
+			<a href="{{links.topic-history.url}}" class="flow-timestamp-anchor">
+				{{#if last_updated}}
+					{{timestamp last_updated}}
+				{{else}}
+					{{uuidTimestamp postId}}
+				{{/if}}
+			</a>
+		{{else}}
+			<span>
+				{{#if last_updated}}
+					{{timestamp last_updated}}
+				{{else}}
+					{{uuidTimestamp postId}}
+				{{/if}}
+			</span>
+		{{/if}}
     </div>
 	{{#if isModeratedNotLocked}}
         <div class="flow-moderated-topic-title flow-ui-text-truncated">

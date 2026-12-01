@@ -49,6 +49,21 @@ class RevisionActionPermissions {
 	}
 
 	/**
+	 * Whether the user may browse Flow history: the board/topic/post history
+	 * pages, earlier revisions of a post, header or summary, and revision diffs.
+	 *
+	 * This gate is separate from the per-revision 'history' action
+	 * permissions, which also decide whether user links are shown on
+	 * RecentChanges, Contributions and Watchlist rows.
+	 *
+	 * @return bool
+	 */
+	public function canViewHistory() {
+		return MediaWikiServices::getInstance()->getPermissionManager()
+			->userHasRight( $this->user, 'flow-view-history' );
+	}
+
+	/**
 	 * Check if a user is allowed to perform a certain action.
 	 *
 	 * @param AbstractRevision $revision

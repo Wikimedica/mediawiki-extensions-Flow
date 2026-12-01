@@ -31,6 +31,17 @@ abstract class FlowPresentationModel extends EchoEventPresentationModel {
 	}
 
 	/**
+	 * Whether the recipient may open Flow diffs (flow-view-history). Diff
+	 * links are left out of the notification otherwise.
+	 *
+	 * @return bool
+	 */
+	protected function canViewHistory() {
+		return MediaWikiServices::getInstance()->getPermissionManager()
+			->userHasRight( $this->getUser(), 'flow-view-history' );
+	}
+
+	/**
 	 * Get the notification target title — the board page by default, or the task article
 	 * page if the board's subject is in the 'Tâches' category.
 	 *

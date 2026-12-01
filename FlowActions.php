@@ -145,7 +145,7 @@ return [
 			PostSummary::MODERATED_NONE => '',
 			PostSummary::MODERATED_LOCKED => [ 'flow-lock', 'flow-delete', 'flow-suppress' ],
 			PostSummary::MODERATED_HIDDEN => [ 'flow-hide', 'flow-delete', 'flow-suppress' ],
-			PostSummary::MODERATED_DELETED => [ 'flow-delete', 'flow-suppress' ],
+			PostSummary::MODERATED_DELETED => [ 'flow-view-deleted', 'flow-suppress' ],
 			PostSummary::MODERATED_SUPPRESSED => [ 'flow-suppress' ],
 		],
 		'root-permissions' => [
@@ -177,7 +177,7 @@ return [
 			PostSummary::MODERATED_NONE => '',
 			PostSummary::MODERATED_LOCKED => [ 'flow-lock', 'flow-delete', 'flow-suppress' ],
 			PostSummary::MODERATED_HIDDEN => [ 'flow-hide', 'flow-delete', 'flow-suppress' ],
-			PostSummary::MODERATED_DELETED => [ 'flow-delete', 'flow-suppress' ],
+			PostSummary::MODERATED_DELETED => [ 'flow-view-deleted', 'flow-suppress' ],
 			PostSummary::MODERATED_SUPPRESSED => [ 'flow-suppress' ],
 		],
 		'root-permissions' => [
@@ -215,7 +215,7 @@ return [
 			PostSummary::MODERATED_NONE => '',
 			PostSummary::MODERATED_LOCKED => [ 'flow-lock', 'flow-delete', 'flow-suppress' ],
 			PostSummary::MODERATED_HIDDEN => [ 'flow-hide', 'flow-delete', 'flow-suppress' ],
-			PostSummary::MODERATED_DELETED => [ 'flow-delete', 'flow-suppress' ],
+			PostSummary::MODERATED_DELETED => [ 'flow-view-deleted', 'flow-suppress' ],
 			PostSummary::MODERATED_SUPPRESSED => [ 'flow-suppress' ],
 		],
 		'root-permissions' => [
@@ -734,7 +734,7 @@ return [
 		},
 		'permissions' => [
 			PostRevision::MODERATED_HIDDEN => [ 'flow-hide', 'flow-delete', 'flow-suppress' ],
-			PostRevision::MODERATED_DELETED => [ 'flow-delete', 'flow-suppress' ],
+			PostRevision::MODERATED_DELETED => [ 'flow-view-deleted', 'flow-suppress' ],
 			PostRevision::MODERATED_SUPPRESSED => 'flow-suppress',
 			// Publishing a restricted (private) post
 			PostRevision::MODERATED_RESTRICTED => 'flow-restrict',
@@ -797,7 +797,7 @@ return [
 		'permissions' => [
 			PostRevision::MODERATED_LOCKED => [ 'flow-lock', 'flow-delete', 'flow-suppress' ],
 			PostRevision::MODERATED_HIDDEN => [ 'flow-hide', 'flow-delete', 'flow-suppress' ],
-			PostRevision::MODERATED_DELETED => [ 'flow-delete', 'flow-suppress' ],
+			PostRevision::MODERATED_DELETED => [ 'flow-view-deleted', 'flow-suppress' ],
 			PostRevision::MODERATED_SUPPRESSED => 'flow-suppress',
 			// Publishing a restricted (private) topic
 			PostRevision::MODERATED_RESTRICTED => 'flow-restrict',
@@ -838,7 +838,7 @@ return [
 			// but hidden comments are only visible (collapsed) on permalinks directly to them.
 			PostRevision::MODERATED_HIDDEN => '',
 			PostRevision::MODERATED_LOCKED => '',
-			PostRevision::MODERATED_DELETED => [ 'flow-delete', 'flow-suppress' ],
+			PostRevision::MODERATED_DELETED => [ 'flow-view-deleted', 'flow-suppress' ],
 			PostRevision::MODERATED_SUPPRESSED => 'flow-suppress',
 			PostRevision::MODERATED_RESTRICTED => 'flow-restrict',
 		],
@@ -1007,7 +1007,7 @@ return [
 			// but hidden comments are only visible (collapsed) on permalinks directly to them.
 			PostRevision::MODERATED_HIDDEN => '',
 			PostRevision::MODERATED_LOCKED => '',
-			PostRevision::MODERATED_DELETED => [ 'flow-delete', 'flow-suppress' ],
+			PostRevision::MODERATED_DELETED => [ 'flow-view-deleted', 'flow-suppress' ],
 			PostRevision::MODERATED_SUPPRESSED => 'flow-suppress',
 		],
 		'root-permissions' => [
@@ -1035,12 +1035,12 @@ return [
 		'rc_insert' => false, // won't even be called, actually; only for writes
 		'permissions' => [
 			// Everyone can see topic titles on existent boards, unless the
-			// version you're viewing is suppressed, or the most recent version
-			// is
+			// version you're viewing is deleted or suppressed, or the most
+			// recent version is
 			PostRevision::MODERATED_NONE => '',
 			PostRevision::MODERATED_HIDDEN => '',
 			PostRevision::MODERATED_LOCKED => '',
-			PostRevision::MODERATED_DELETED => '',
+			PostRevision::MODERATED_DELETED => [ 'flow-view-deleted', 'flow-suppress' ],
 			PostRevision::MODERATED_SUPPRESSED => 'flow-suppress',
 			PostRevision::MODERATED_RESTRICTED => 'flow-restrict',
 		],

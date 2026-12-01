@@ -816,6 +816,13 @@ class TopicBlock extends AbstractBlock {
 	public function renderApi( array $options ) {
 		$output = [ 'type' => $this->getName() ];
 
+		if (
+			in_array( $this->action, [ 'history', 'view-topic-history', 'view-post-history' ] ) &&
+			!$this->permissions->canViewHistory()
+		) {
+			throw new PermissionException( 'Insufficient permission to view history', 'insufficient-permission' );
+		}
+
 		$topic = $this->loadTopicTitle();
 		if ( !$topic ) {
 			return $output + $this->finalizeApiOutput( $options );

@@ -5,6 +5,7 @@ namespace Flow\Block;
 use Flow\Container;
 use Flow\Data\Pager\HistoryPager;
 use Flow\Exception\DataModelException;
+use Flow\Exception\PermissionException;
 use Flow\Formatter\BoardHistoryQuery;
 use Flow\Formatter\RevisionFormatter;
 
@@ -38,6 +39,10 @@ class BoardHistoryBlock extends AbstractBlock {
 
 	public function renderApi( array $options ) {
 		global $wgRequest;
+
+		if ( !$this->permissions->canViewHistory() ) {
+			throw new PermissionException( 'Insufficient permission to view history', 'insufficient-permission' );
+		}
 
 		if ( $this->workflow->isNew() ) {
 			return [

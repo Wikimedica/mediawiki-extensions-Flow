@@ -44,7 +44,9 @@
 		"flow-edit-title",
 		"flow-create-board",
 		"flow-move",
-		"flow-restrict"
+		"flow-restrict",
+		"flow-view-history",
+		"flow-view-deleted"
 	],
 	"ContentHandlers": {
 		"flow-board": "Flow\\Content\\BoardContentHandler"
@@ -66,7 +68,8 @@
 	"GroupPermissions": {
 		"*": {
 			"flow-hide": true,
-			"flow-edit-title": true
+			"flow-edit-title": true,
+			"flow-view-history": true
 		},
 		"user": {
 			"flow-lock": true
@@ -77,7 +80,8 @@
 			"flow-edit-post": true,
 			"flow-edit-title": true,
 			"flow-move": true,
-			"flow-restrict": true
+			"flow-restrict": true,
+			"flow-view-deleted": true
 		},
 		"suppress": {
 			"flow-suppress": true
@@ -294,9 +298,13 @@
 				"flow-topic-action-watchlist-add",
 				"flow-topic-action-watchlist-remove",
 				"flow-hide-post-content",
+				"flow-hide-post-content-nohistory",
 				"flow-restrict-post-content",
+				"flow-restrict-post-content-nohistory",
 				"flow-delete-post-content",
+				"flow-delete-post-content-nohistory",
 				"flow-suppress-post-content",
+				"flow-suppress-post-content-nohistory",
 				"flow-hide-title-content",
 				"flow-restrict-title-content",
 				"flow-delete-title-content",
@@ -306,11 +314,15 @@
 				"flow-hide-title-content",
 				"flow-restrict-title-content",
 				"flow-hide-post-content",
+				"flow-hide-post-content-nohistory",
 				"flow-restrict-post-content",
+				"flow-restrict-post-content-nohistory",
 				"flow-delete-title-content",
 				"flow-delete-post-content",
+				"flow-delete-post-content-nohistory",
 				"flow-suppress-title-content",
 				"flow-suppress-post-content",
+				"flow-suppress-post-content-nohistory",
 				"blocklink",
 				"contribslink",
 				"flow-no-more-fwd",
