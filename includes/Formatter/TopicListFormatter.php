@@ -74,7 +74,9 @@ class TopicListFormatter extends BaseTopicListFormatter {
 			}
 			$revisions[$serialized['revisionId']] = $serialized;
 			$posts[$serialized['postId']][] = $serialized['revisionId'];
-			$replies[$serialized['replyToId']][] = $serialized['postId'];
+			// A topic's root post replies to nothing: null is not a valid array
+			// offset (deprecated since PHP 8.5).
+			$replies[$serialized['replyToId'] ?? ''][] = $serialized['postId'];
 		}
 
 		foreach ( $revisions as $i => $serialized ) {
