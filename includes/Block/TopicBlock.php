@@ -499,7 +499,7 @@ class TopicBlock extends AbstractBlock {
 		$action = $moderationState . ( $post->isTopicTitle() ? "-topic" : "-post" );
 
 		if ( $moderationState === 'restore' ) {
-			$newState = AbstractRevision::MODERATED_NONE;
+			$newState = $post->getRestoredModerationState();
 		} else {
 			$newState = $moderationState;
 		}

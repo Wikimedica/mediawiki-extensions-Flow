@@ -51,11 +51,12 @@ use Flow\RevisionActionPermissions;
 
 /**
  * Wikimedica: restricted (private) content must never reach recentchanges.
- * A revision is restricted either directly (its own moderation state) or
- * because it lives inside a fully-restricted topic (root governance).
+ * A revision is restricted either directly (its own moderation state, or the
+ * one it had when it was deleted or suppressed) or because it lives inside a
+ * fully-restricted topic (root governance).
  */
 $rcInsertUnlessRestricted = static function ( AbstractRevision $revision ) {
-	if ( $revision->isRestricted() ) {
+	if ( $revision->isOrWasRestricted() ) {
 		return false;
 	}
 	if ( $revision instanceof PostRevision && !$revision->isTopicTitle() ) {
@@ -63,6 +64,17 @@ $rcInsertUnlessRestricted = static function ( AbstractRevision $revision ) {
 		return !$root->isRestricted();
 	}
 	return true;
+};
+
+/**
+ * Wikimedica: the moderation of restricted content is not logged in the
+ * public logs (its title and the reason would leak); Flow's own history,
+ * itself restricted, keeps the trace.
+ */
+$logUnlessRestricted = static function ( string $logType ) use ( $rcInsertUnlessRestricted ) {
+	return static function ( AbstractRevision $revision ) use ( $logType, $rcInsertUnlessRestricted ) {
+		return $rcInsertUnlessRestricted( $revision ) ? $logType : '';
+	};
 };
 
 return [
@@ -475,11 +487,15 @@ return [
 
 	'delete-post' => [
 		'performs-writes' => true,
-		'log_type' => 'delete',
-		'rc_insert' => true,
+		'log_type' => $logUnlessRestricted( 'delete' ),
+		'rc_insert' => $rcInsertUnlessRestricted,
 		'permissions' => [
 			PostRevision::MODERATED_NONE => [ 'flow-delete', 'flow-suppress' ],
 			PostRevision::MODERATED_HIDDEN => [ 'flow-delete', 'flow-suppress' ],
+			// Wikimedica: restricted content may be deleted (by whoever may
+			// also see it: RevisionActionPermissions); it stays restricted.
+			// It may not be hidden: hidden content is shown to everyone.
+			PostRevision::MODERATED_RESTRICTED => [ 'flow-delete', 'flow-suppress' ],
 		],
 		'links' => [
 			'topic', 'post', 'post-history', 'topic-history', 'post-revision', 'watch-topic', 'unwatch-topic'
@@ -504,12 +520,14 @@ return [
 
 	'delete-topic' => [
 		'performs-writes' => true,
-		'log_type' => 'delete',
-		'rc_insert' => true,
+		'log_type' => $logUnlessRestricted( 'delete' ),
+		'rc_insert' => $rcInsertUnlessRestricted,
 		'permissions' => [
 			PostRevision::MODERATED_NONE => [ 'flow-delete', 'flow-suppress' ],
 			PostRevision::MODERATED_HIDDEN => [ 'flow-delete', 'flow-suppress' ],
 			PostRevision::MODERATED_LOCKED => [ 'flow-delete', 'flow-suppress' ],
+			// Wikimedica: see delete-post.
+			PostRevision::MODERATED_RESTRICTED => [ 'flow-delete', 'flow-suppress' ],
 		],
 		'links' => [ 'topic', 'topic-history', 'topic-revision', 'watch-topic', 'unwatch-topic' ],
 		'actions' => [
@@ -538,6 +556,8 @@ return [
 			PostRevision::MODERATED_NONE => 'flow-suppress',
 			PostRevision::MODERATED_HIDDEN => 'flow-suppress',
 			PostRevision::MODERATED_DELETED => 'flow-suppress',
+			// Wikimedica: see delete-post.
+			PostRevision::MODERATED_RESTRICTED => 'flow-suppress',
 		],
 		'links' => [ 'topic', 'post', 'topic-history', 'post-revision' ],
 		'actions' => [
@@ -567,6 +587,8 @@ return [
 			PostRevision::MODERATED_HIDDEN => 'flow-suppress',
 			PostRevision::MODERATED_DELETED => 'flow-suppress',
 			PostRevision::MODERATED_LOCKED => 'flow-suppress',
+			// Wikimedica: see delete-post.
+			PostRevision::MODERATED_RESTRICTED => 'flow-suppress',
 		],
 		'links' => [ 'topic', 'topic-history', 'topic-revision', 'watch-topic', 'unwatch-topic' ],
 		'actions' => [
@@ -704,7 +726,11 @@ return [
 
 	'restore-post' => [
 		'performs-writes' => true,
-		'log_type' => static function ( PostRevision $revision, ModerationLogger $logger ) {
+		'log_type' => static function ( PostRevision $revision, ModerationLogger $logger ) use ( $rcInsertUnlessRestricted ) {
+			// Wikimedica: content deleted while restricted comes back restricted
+			if ( !$rcInsertUnlessRestricted( $revision ) ) {
+				return '';
+			}
 			$post = $revision->getCollection();
 			$previousRevision = $post->getPrevRevision( $revision );
 			if ( $previousRevision ) {
@@ -721,7 +747,10 @@ return [
 
 			return '';
 		},
-		'rc_insert' => static function ( PostRevision $revision, RecentChangesListener $recentChanges ) {
+		'rc_insert' => static function ( PostRevision $revision, RecentChangesListener $recentChanges ) use ( $rcInsertUnlessRestricted ) {
+			if ( !$rcInsertUnlessRestricted( $revision ) ) {
+				return false;
+			}
 			$post = $revision->getCollection();
 			$previousRevision = $post->getPrevRevision( $revision );
 			if ( $previousRevision ) {
@@ -766,7 +795,11 @@ return [
 
 	'restore-topic' => [
 		'performs-writes' => true,
-		'log_type' => static function ( PostRevision $revision, ModerationLogger $logger ) {
+		'log_type' => static function ( PostRevision $revision, ModerationLogger $logger ) use ( $rcInsertUnlessRestricted ) {
+			// Wikimedica: content deleted while restricted comes back restricted
+			if ( !$rcInsertUnlessRestricted( $revision ) ) {
+				return '';
+			}
 			$post = $revision->getCollection();
 			$previousRevision = $post->getPrevRevision( $revision );
 			if ( $previousRevision ) {
@@ -783,7 +816,10 @@ return [
 
 			return '';
 		},
-		'rc_insert' => static function ( PostRevision $revision, RecentChangesListener $recentChanges ) {
+		'rc_insert' => static function ( PostRevision $revision, RecentChangesListener $recentChanges ) use ( $rcInsertUnlessRestricted ) {
+			if ( !$rcInsertUnlessRestricted( $revision ) ) {
+				return false;
+			}
 			$post = $revision->getCollection();
 			$previousRevision = $post->getPrevRevision( $revision );
 			if ( $previousRevision ) {

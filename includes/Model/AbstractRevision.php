@@ -754,6 +754,38 @@ abstract class AbstractRevision {
 	}
 
 	/**
+	 * Wikimedica: whether this content is restricted, or was restricted when
+	 * it was deleted or suppressed. Removing restricted content must not open
+	 * it to those who may see deleted (or suppressed) content without the
+	 * flow-restrict right, nor publish it when it is restored.
+	 *
+	 * @return bool
+	 */
+	public function isOrWasRestricted() {
+		$revision = $this;
+		while ( $revision && in_array(
+			$revision->moderationState, [ self::MODERATED_DELETED, self::MODERATED_SUPPRESSED ], true
+		) ) {
+			$revision = $revision->getCollection()->getPrevRevision( $revision );
+		}
+		return $revision !== null && $revision->isRestricted();
+	}
+
+	/**
+	 * Wikimedica: the state a restore brings this content to. Content deleted
+	 * or suppressed while restricted comes back restricted: publishing it is
+	 * a separate restore. Anything else comes back unmoderated.
+	 *
+	 * @return string
+	 */
+	public function getRestoredModerationState() {
+		return in_array( $this->moderationState, [ self::MODERATED_DELETED, self::MODERATED_SUPPRESSED ], true )
+			&& $this->isOrWasRestricted()
+			? self::MODERATED_RESTRICTED
+			: self::MODERATED_NONE;
+	}
+
+	/**
 	 * @return string|null Timestamp in TS_MW format
 	 */
 	public function getModerationTimestamp() {

@@ -213,7 +213,15 @@ class RevisionActionPermissions {
 		}
 
 		// Check if user is allowed to perform action against this revision
-		return $pm->userHasAnyRight( $this->user, ...(array)$permission );
+		if ( !$pm->userHasAnyRight( $this->user, ...(array)$permission ) ) {
+			return false;
+		}
+
+		// Wikimedica: restricted content, and content deleted or suppressed
+		// while restricted, stays reserved to the flow-restrict right whatever
+		// the action (seeing deleted content does not open it).
+		return $revision === null || !$revision->isOrWasRestricted()
+			|| $pm->userHasRight( $this->user, 'flow-restrict' );
 	}
 
 	/**

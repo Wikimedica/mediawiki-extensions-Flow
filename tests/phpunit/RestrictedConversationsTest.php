@@ -103,12 +103,14 @@ class RestrictedConversationsTest extends PostRevisionTestCase {
 			[ 'maskUser', 'post', 'restrict-post', true ],
 			[ 'maskUser', 'topic', 'restrict-topic', true ],
 
-			// masked content cannot be re-masked or otherwise moderated
-			// without being published first
+			// masked content cannot be re-masked, nor hidden (hidden content
+			// is shown, collapsed, to everyone)
 			[ 'maskUser', 'restrictedPost', 'restrict-post', false ],
 			[ 'maskUser', 'restrictedPost', 'hide-post', false ],
-			[ 'maskUser', 'restrictedPost', 'delete-post', false ],
-			[ 'maskUser', 'restrictedTopic', 'delete-topic', false ],
+			// but it can be deleted, staying restricted (RestrictedModerationTest)
+			[ 'maskUser', 'restrictedPost', 'delete-post', true ],
+			[ 'maskUser', 'restrictedTopic', 'delete-topic', true ],
+			[ 'plainUser', 'restrictedPost', 'delete-post', false ],
 		];
 	}
 
