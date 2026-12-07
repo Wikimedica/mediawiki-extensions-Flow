@@ -5,6 +5,7 @@ namespace Flow\Actions;
 use Flow\Container;
 use Flow\Data\ManagerGroup;
 use Flow\Exception\FlowException;
+use Flow\Exception\PermissionException;
 use Flow\Model\UUID;
 use Flow\Model\Workflow;
 use Flow\View;
@@ -12,6 +13,7 @@ use Flow\WorkflowLoaderFactory;
 use MediaWiki\Actions\Action;
 use MediaWiki\Context\IContextSource;
 use MediaWiki\Exception\ErrorPageError;
+use MediaWiki\Exception\PermissionsError;
 use MediaWiki\Output\OutputPage;
 use MediaWiki\Page\Article;
 use MediaWiki\Request\WebRequest;
@@ -52,6 +54,7 @@ class FlowAction extends Action {
 	 * @param string $action
 	 * @param OutputPage|null $output
 	 * @throws ErrorPageError
+	 * @throws PermissionsError
 	 * @throws FlowException
 	 */
 	public function showForAction( $action, ?OutputPage $output = null ) {
@@ -97,7 +100,16 @@ class FlowAction extends Action {
 			throw new FlowException( 'Invalid title: uuid is not a topic' );
 		}
 
-		$view->show( $loader, $action );
+		try {
+			$view->show( $loader, $action );
+		} catch ( PermissionException $e ) {
+			// A refusal (history without flow-view-history, for instance) is a
+			// permission error page (403), not an internal error (500): crawlers
+			// keep retrying old history and diff URLs that answer 500.
+			// MediaWiki's permission error page itself answers 200.
+			$output->setStatusCode( 403 );
+			throw new PermissionsError( null, [ [ 'flow-error-insufficient-permission' ] ] );
+		}
 	}
 
 	/**
