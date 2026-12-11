@@ -4,7 +4,7 @@
 	<input name="topic_reason"
 	          type="text"
 	          size="45"
-	          required
+	          {{~#ifCond @root.submitted.moderationState "!==" "unrestrict"}} required{{/ifCond}}
 	          class="mw-ui-input"
 	          data-role="content"
 	          placeholder="{{l10n (concat "flow-moderation-placeholder-" @root.submitted.moderationState "-post")}}"

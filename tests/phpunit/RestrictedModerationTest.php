@@ -19,6 +19,7 @@ use MediaWiki\User\User;
  * @covers \Flow\Model\AbstractRevision::isOrWasRestricted
  * @covers \Flow\Model\AbstractRevision::getRestoredModerationState
  * @covers \Flow\RevisionActionPermissions::isRevisionAllowed
+ * @covers \Flow\Model\AbstractRevision::moderationNeedsReason
  *
  * @group Database
  * @group Flow
@@ -100,6 +101,22 @@ class RestrictedModerationTest extends PostRevisionTestCase {
 		// Suppressed after the deletion: still restricted underneath.
 		$suppressed = $deleted->moderate( $sysop, AbstractRevision::MODERATED_SUPPRESSED, 'suppress-post', 'x' );
 		$this->assertTrue( $suppressed->isOrWasRestricted() );
+	}
+
+	public function testPublishingRestrictedContentNeedsNoReason() {
+		$topic = $this->generateObject();
+		$this->store( $topic );
+		$restricted = $this->storedReply( $topic, true );
+		$public = $this->storedReply( $topic, false );
+
+		// Unrestrict: optional reason.
+		$this->assertFalse( $restricted->moderationNeedsReason( AbstractRevision::MODERATED_NONE ) );
+		// Any other moderation still needs one.
+		$this->assertTrue( $restricted->moderationNeedsReason( AbstractRevision::MODERATED_DELETED ) );
+		$this->assertTrue( $public->moderationNeedsReason( AbstractRevision::MODERATED_RESTRICTED ) );
+		$this->assertTrue( $public->moderationNeedsReason( AbstractRevision::MODERATED_HIDDEN ) );
+		$deleted = $public->moderate( $this->getTestSysop()->getUser(), AbstractRevision::MODERATED_DELETED, 'delete-post', 'Spam' );
+		$this->assertTrue( $deleted->moderationNeedsReason( AbstractRevision::MODERATED_NONE ) );
 	}
 
 	public function testPublicContentIsModeratedAsBefore() {

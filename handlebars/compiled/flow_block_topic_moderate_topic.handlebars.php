@@ -28,8 +28,7 @@
 '.$sp.''.LR::p($cx, 'flow_errors', array(array($in),array()),0, '	').'	<input type="hidden" name="wpEditToken" value="'.LR::encq($cx, (isset($cx['sp_vars']['root']['editToken']) ? $cx['sp_vars']['root']['editToken'] : null)).'" />
 '.$sp.'	<input name="topic_reason"
 '.$sp.'	          type="text"
-'.$sp.'	          size="45"
-'.$sp.'	          required
+'.$sp.'	          size="45"'.LR::hbbch($cx, 'ifCond', array(array((isset($cx['sp_vars']['root']['submitted']['moderationState']) ? $cx['sp_vars']['root']['submitted']['moderationState'] : null),'!==','unrestrict'),array()), $in, false, function($cx, $in)use($sp){$inary=is_array($in);return ' required';}).'
 '.$sp.'	          class="mw-ui-input"
 '.$sp.'	          data-role="content"
 '.$sp.'	          placeholder="'.LR::encq($cx, LR::hbch($cx, 'l10n', array(array(LR::hbch($cx, 'concat', array(array('flow-moderation-placeholder-',(isset($cx['sp_vars']['root']['submitted']['moderationState']) ? $cx['sp_vars']['root']['submitted']['moderationState'] : null),'-topic'),array()), 'raw', $in)),array()), 'encq', $in)).'"

@@ -786,6 +786,19 @@ abstract class AbstractRevision {
 	}
 
 	/**
+	 * Wikimedica: whether moving this content to a new moderation state needs
+	 * a reason. Publishing restricted content (unrestrict) does not: it only
+	 * opens to everyone what the conversation already holds. Every other
+	 * moderation still needs one.
+	 *
+	 * @param string $newState
+	 * @return bool
+	 */
+	public function moderationNeedsReason( $newState ) {
+		return !( $this->isRestricted() && $newState === self::MODERATED_NONE );
+	}
+
+	/**
 	 * @return string|null Timestamp in TS_MW format
 	 */
 	public function getModerationTimestamp() {

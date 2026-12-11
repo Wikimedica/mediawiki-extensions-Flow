@@ -514,13 +514,13 @@ class TopicBlock extends AbstractBlock {
 		}
 
 		// @phan-suppress-next-line PhanTypeArraySuspiciousNullable
-		if ( trim( $this->submitted['reason'] ) === '' ) {
+		if ( trim( $this->submitted['reason'] ?? '' ) === '' && $post->moderationNeedsReason( $newState ) ) {
 			$this->addError( 'moderate', $this->context->msg( 'flow-error-invalid-moderation-reason' ) );
 			return;
 		}
 
 		// @phan-suppress-next-line PhanTypeArraySuspiciousNullable
-		$reason = $this->submitted['reason'];
+		$reason = $this->submitted['reason'] ?? '';
 
 		$this->newRevision = $post->moderate( $this->context->getUser(), $newState, $action, $reason );
 		if ( !$this->newRevision ) {

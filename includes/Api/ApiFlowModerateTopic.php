@@ -25,7 +25,8 @@ class ApiFlowModerateTopic extends ApiFlowBasePost {
 				ParamValidator::PARAM_TYPE => $this->getModerationStates(),
 			],
 			'reason' => [
-				ParamValidator::PARAM_REQUIRED => true,
+				// Wikimedica: optional when publishing restricted content.
+				ParamValidator::PARAM_DEFAULT => '',
 			],
 		] + parent::getAllowedParams();
 	}
