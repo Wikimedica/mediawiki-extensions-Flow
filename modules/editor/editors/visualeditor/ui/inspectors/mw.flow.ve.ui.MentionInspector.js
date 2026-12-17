@@ -69,9 +69,19 @@
 
 		this.pushPending();
 		this.targetInput.isValid().done( ( isValid ) => {
+			// The validation is asynchronous: by now the inspector may have been closed,
+			// or the input may hold another value (which has its own validation running).
+			if ( !inspector.transclusionModel || value !== inspector.targetInput.getValue() ) {
+				return;
+			}
+			templateModel = inspector.transclusionModel.getParts()[ 0 ];
+			if ( !templateModel ) {
+				// The template is still loading (the user typed before it was ready):
+				// onTransclusionReady applies the input's value once it is there.
+				return;
+			}
 			if ( isValid ) {
 				// After the updates are done, we'll get onTransclusionModelChange
-				templateModel = inspector.transclusionModel.getParts()[ 0 ];
 				if ( templateModel.hasParameter( key ) ) {
 					parameterModel = templateModel.getParameter( key );
 					parameterModel.setValue( value );
@@ -98,6 +108,11 @@
 	mw.flow.ve.ui.MentionInspector.prototype.onTransclusionReady = function () {
 		let templateModel, key;
 
+		if ( !this.transclusionModel ) {
+			// Closed before the template finished loading.
+			return;
+		}
+
 		key = mw.flow.ve.ui.MentionInspector.static.templateParameterKey;
 
 		this.loaded = true;
@@ -105,7 +120,14 @@
 		this.popPending();
 
 		templateModel = this.transclusionModel.getParts()[ 0 ];
-		if ( templateModel.hasParameter( key ) ) {
+		if ( !templateModel ) {
+			return;
+		}
+		if ( this.targetInput.getValue() ) {
+			// A name was typed while the template was loading: it could not be put
+			// in the model then, do it now.
+			this.onTargetInputChange();
+		} else if ( templateModel.hasParameter( key ) ) {
 			this.targetInput.setValue( templateModel.getParameter( key ).getValue() );
 		}
 	};
@@ -127,17 +149,22 @@
 	 * If it's empty or invalid, it can not be inserted or updated.
 	 */
 	mw.flow.ve.ui.MentionInspector.prototype.setApplicableStatus = function () {
-		const parts = this.transclusionModel.getParts(),
+		const parts = this.transclusionModel ? this.transclusionModel.getParts() : [],
 			templateModel = parts[ 0 ],
 			key = mw.flow.ve.ui.MentionInspector.static.templateParameterKey,
 			inspector = this;
+
+		if ( !this.transclusionModel ) {
+			// Closed while a validation was running.
+			return;
+		}
 
 		// The template should always be there; the question is whether the first/only
 		// positional parameter is.
 		//
 		// If they edit an existing mention, and make it invalid, they should be able
 		// to cancel, but not save.
-		if ( templateModel.hasParameter( key ) ) {
+		if ( templateModel && templateModel.hasParameter( key ) ) {
 			this.pushPending();
 			this.targetInput.isValid().done( ( isValid ) => {
 				inspector.actions.setAbilities( { done: isValid } );
